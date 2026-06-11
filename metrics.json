@@ -1,0 +1,40 @@
+{
+  "model": "RandomForestClassifier",
+  "threshold": 0.4,
+  "validation": {
+    "logistic_regression": {
+      "roc_auc": 0.8847
+    },
+    "random_forest": {
+      "roc_auc": 0.8813,
+      "pr_auc": 0.8563,
+      "f1": 0.7692
+    }
+  },
+  "test": {
+    "roc_auc": 0.8845,
+    "pr_auc": 0.873,
+    "f1": 0.8268,
+    "precision": 0.7789,
+    "recall": 0.881,
+    "accuracy": 0.8155,
+    "confusion_matrix": {
+      "tn": 126,
+      "fp": 42,
+      "fn": 20,
+      "tp": 148
+    }
+  },
+  "top_10_features": {
+    "recency_days": 0.3403771329276282,
+    "last_visit_days_ago": 0.20857191072565753,
+    "monetary_180d": 0.09892405853447618,
+    "frequency_180d": 0.051600093008522085,
+    "product_views_30d": 0.038789628422870766,
+    "avg_discount_pct_180d": 0.03501771270443649,
+    "category_diversity_180d": 0.03482087956598999,
+    "days_since_signup": 0.03390623119939344,
+    "sessions_30d": 0.0311407074773369,
+    "avg_rating_180d": 0.013359513481991105
+  }
+}
