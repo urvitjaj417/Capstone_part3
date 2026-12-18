@@ -21,8 +21,11 @@ warnings.filterwarnings('ignore')
 os.makedirs('charts', exist_ok=True)
 
 def load(fn):
-    try: return pd.read_csv('data/'+fn)
-    except: return pd.read_csv('/mnt/user-data/uploads/'+fn)
+    from pathlib import Path
+    path = Path(os.environ.get('CHURN_DATA_DIR', 'data')) / fn
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {path}. Set CHURN_DATA_DIR to the snapshot directory.")
+    return pd.read_csv(path)
 
 rfm = load('rfm_modeling_snapshot.csv')
 
@@ -75,7 +78,7 @@ THRESHOLD = 0.40
 y_prob_val = rf.predict_proba(X_val)[:,1]
 y_prob_test = rf.predict_proba(X_test)[:,1]
 y_pred_test = (y_prob_test >= THRESHOLD).astype(int)
-cm = confusion_matrix(y_test, y_pred_test)
+cm = confusion_matrix(y_test, y_pred_test, labels=[0, 1])
 tn, fp, fn, tp = cm.ravel()
 
 # ── Charts ────────────────────────────────────────────────────────────────────
@@ -118,8 +121,8 @@ metrics = {
                                 "f1":      round(f1_score(y_val,(y_prob_val>=THRESHOLD).astype(int)),4)}
     },
     "test": {
-        "roc_auc":   round(roc_auc_score(y_test, y_prob_test),4),
-        "pr_auc":    round(average_precision_score(y_test, y_prob_test),4),
+        "roc_auc":   round(roc_auc_score(y_test, y_prob_test),4) if y_test.nunique() == 2 else None,
+        "pr_auc":    round(average_precision_score(y_test, y_prob_test),4) if y_test.nunique() == 2 else None,
         "f1":        round(f1_score(y_test, y_pred_test),4),
         "precision": round(precision_score(y_test, y_pred_test),4),
         "recall":    round(recall_score(y_test, y_pred_test),4),
